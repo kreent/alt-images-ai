@@ -1,0 +1,42 @@
+{
+  "name": "alt-images-ai",
+  "version": "1.0.0",
+  "description": "Generate accessible alt text for images using AI (OpenAI, Google Gemini). Process single images, batch operations, or full HTML documents.",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "prepublishOnly": "npm run build"
+  },
+  "keywords": [
+    "alt-text",
+    "accessibility",
+    "a11y",
+    "images",
+    "ai",
+    "openai",
+    "gemini",
+    "gpt-4-vision",
+    "image-description",
+    "wcag",
+    "aria",
+    "html",
+    "seo"
+  ],
+  "author": "kreent",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/kreent/alt-images-ai"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^25.2.2",
+    "typescript": "^5.4.0"
+  }
+}
