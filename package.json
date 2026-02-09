@@ -1,7 +1,7 @@
 {
   "name": "alt-images-ai",
   "version": "1.0.0",
-  "description": "Generate accessible alt text for images using AI (OpenAI, Google Gemini). Process single images, batch operations, or full HTML documents.",
+  "description": "Generate accessible alt text for images using AI. Supports OpenAI GPT-4o Vision and Google Gemini. Automatically add alt attributes to HTML img tags. Batch processing, multi-language, TypeScript, zero dependencies.",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
   "files": [
@@ -13,21 +13,41 @@
   },
   "keywords": [
     "alt-text",
+    "alt-text-generator",
+    "image-alt-text",
     "accessibility",
     "a11y",
-    "images",
-    "ai",
-    "openai",
-    "gemini",
-    "gpt-4-vision",
-    "image-description",
     "wcag",
     "aria",
+    "screen-reader",
+    "ai",
+    "openai",
+    "gpt-4o",
+    "gpt-4-vision",
+    "gpt4-vision",
+    "gemini",
+    "google-gemini",
+    "image-description",
+    "image-recognition",
+    "image-captioning",
+    "image-to-text",
+    "computer-vision",
     "html",
-    "seo"
+    "html-processing",
+    "img-tag",
+    "seo",
+    "web-accessibility",
+    "automated-alt-text",
+    "vision-api",
+    "batch-processing",
+    "typescript"
   ],
   "author": "kreent",
   "license": "MIT",
+  "homepage": "https://github.com/kreent/alt-images-ai#readme",
+  "bugs": {
+    "url": "https://github.com/kreent/alt-images-ai/issues"
+  },
   "repository": {
     "type": "git",
     "url": "https://github.com/kreent/alt-images-ai"
