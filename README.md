@@ -1,16 +1,23 @@
 # alt-images-ai
 
+[![npm version](https://img.shields.io/npm/v/alt-images-ai)](https://www.npmjs.com/package/alt-images-ai)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
+[![Node.js](https://img.shields.io/badge/node-%3E%3D18-brightgreen)](https://nodejs.org)
+
 Generate accessible alt text for images using AI. Supports **OpenAI** (GPT-4o) and **Google Gemini**.
+
+Zero runtime dependencies — uses only Node.js built-in modules. Full TypeScript support.
 
 ## Features
 
-- Generate alt text from URLs, local files, base64, or Buffers
-- Process HTML documents — automatically add `alt` to `<img>` tags
-- Batch processing for multiple images
-- Multi-language support
-- Configurable max length and custom prompts
-- Zero dependencies — uses only Node.js built-in modules
-- Full TypeScript support
+- **Multiple AI providers** — OpenAI and Google Gemini out of the box
+- **Flexible image input** — URLs, local files, base64 data URIs, or Buffers
+- **HTML processing** — Automatically scan and add `alt` attributes to `<img>` tags
+- **Batch processing** — Generate alt text for multiple images in parallel
+- **Multi-language** — Generate descriptions in any language
+- **Configurable** — Custom prompts, max length, model selection
+- **TypeScript** — Full type definitions included
+- **Lightweight** — Zero runtime dependencies
 
 ## Installation
 
@@ -41,16 +48,16 @@ console.log(alt);
 import { AltImageClient } from "alt-images-ai";
 
 const client = new AltImageClient({
-  provider: "openai",   // "openai" | "gemini"
+  provider: "openai",    // "openai" | "gemini"
   apiKey: "sk-...",
-  language: "es",        // optional — default: "en"
-  maxLength: 125,        // optional — max characters
-  model: "gpt-4o",      // optional — override default model
-  customPrompt: "...",   // optional — custom AI prompt
+  language: "es",         // optional — default: "en"
+  maxLength: 125,         // optional — max characters for alt text
+  model: "gpt-4o",       // optional — override default model
+  customPrompt: "...",    // optional — fully custom AI prompt
 });
 ```
 
-### Generate Alt Text
+### Generate Alt Text for a Single Image
 
 ```typescript
 // From a URL
@@ -64,7 +71,7 @@ import fs from "fs";
 const buffer = fs.readFileSync("photo.jpg");
 const alt = await client.generateAlt(buffer);
 
-// With per-call options
+// With per-call overrides
 const alt = await client.generateAlt("photo.jpg", {
   language: "fr",
   maxLength: 100,
@@ -72,6 +79,8 @@ const alt = await client.generateAlt("photo.jpg", {
 ```
 
 ### Batch Processing
+
+Process multiple images in parallel. Failed images are collected in the `errors` array without stopping the rest.
 
 ```typescript
 const { results, errors } = await client.generateAltBatch([
@@ -91,7 +100,7 @@ for (const { src, error } of errors) {
 
 ### Process HTML
 
-Automatically find `<img>` tags in HTML and add alt text:
+Scan an HTML string, find `<img>` tags missing alt text, and automatically generate it:
 
 ```typescript
 const html = `
@@ -103,20 +112,24 @@ const html = `
 `;
 
 const result = await client.processHTML(html);
-// <img> tags without alt (or with empty alt) now have AI-generated descriptions
+// hero.jpg  → gets AI-generated alt
+// team.jpg  → gets AI-generated alt (empty alt counts as missing)
+// logo.png  → left unchanged (already has alt text)
 ```
 
-Options:
+#### HTML Processing Options
 
 ```typescript
 const result = await client.processHTML(html, {
-  onlyMissing: true,       // only process images missing alt (default: true)
-  overrideExisting: false,  // replace existing alt values (default: false)
-  language: "es",           // override language for this call
+  onlyMissing: true,        // only process images without alt (default: true)
+  overrideExisting: false,   // replace existing alt values (default: false)
+  language: "es",            // override language for this call
 });
 ```
 
-### One-liner (without creating a client)
+### One-liner
+
+Generate alt text without creating a client first:
 
 ```typescript
 import { generateAlt } from "alt-images-ai";
@@ -129,45 +142,44 @@ const alt = await generateAlt("photo.jpg", {
 
 ## Providers
 
-| Provider | Default Model | Docs |
-|----------|--------------|------|
-| `openai` | `gpt-4o-mini` | [OpenAI Vision](https://platform.openai.com/docs/guides/vision) |
-| `gemini` | `gemini-2.0-flash` | [Gemini API](https://ai.google.dev/docs) |
+| Provider | Default Model    | Documentation                                                  |
+| -------- | ---------------- | -------------------------------------------------------------- |
+| `openai` | `gpt-4o-mini`   | [OpenAI Vision](https://platform.openai.com/docs/guides/vision) |
+| `gemini` | `gemini-2.0-flash` | [Google Gemini](https://ai.google.dev/docs)                  |
 
 ## API Reference
 
-### `AltImageClient`
+### `new AltImageClient(options)`
 
-#### Constructor: `new AltImageClient(options)`
+| Option         | Type                     | Required | Default          | Description                        |
+| -------------- | ------------------------ | -------- | ---------------- | ---------------------------------- |
+| `provider`     | `"openai" \| "gemini"`   | Yes      | —                | AI provider to use                 |
+| `apiKey`       | `string`                 | Yes      | —                | API key for the provider           |
+| `model`        | `string`                 | No       | Provider default | Override the default model         |
+| `language`     | `string`                 | No       | `"en"`           | Language for generated alt text    |
+| `maxLength`    | `number`                 | No       | —                | Maximum character length           |
+| `customPrompt` | `string`                 | No       | —                | Fully custom prompt for the AI     |
 
-| Option | Type | Required | Default | Description |
-|--------|------|----------|---------|-------------|
-| `provider` | `"openai" \| "gemini"` | Yes | — | AI provider |
-| `apiKey` | `string` | Yes | — | API key |
-| `model` | `string` | No | Provider default | Model override |
-| `language` | `string` | No | `"en"` | Output language |
-| `maxLength` | `number` | No | — | Max characters |
-| `customPrompt` | `string` | No | — | Custom prompt |
+### `client.generateAlt(image, options?): Promise<string>`
 
-#### `client.generateAlt(image, options?): Promise<string>`
+Generate alt text for a single image. Accepts a URL, file path, data URI, or Buffer.
 
-Generate alt text for a single image.
+### `client.generateAltBatch(images, options?): Promise<BatchResult>`
 
-#### `client.generateAltBatch(images, options?): Promise<BatchResult>`
+Generate alt text for multiple images in parallel. Returns `{ results, errors }`.
 
-Generate alt text for multiple images in parallel.
+### `client.processHTML(html, options?): Promise<string>`
 
-#### `client.processHTML(html, options?): Promise<string>`
-
-Process HTML and add alt text to `<img>` tags.
+Parse HTML, find `<img>` tags, and add AI-generated alt attributes. Returns the modified HTML string.
 
 ### `generateAlt(image, options): Promise<string>`
 
-Standalone convenience function (creates a client internally).
+Standalone function that creates a client internally — useful for one-off calls.
 
 ## Requirements
 
 - Node.js >= 18
+- An API key from [OpenAI](https://platform.openai.com/api-keys) or [Google AI Studio](https://aistudio.google.com/apikey)
 
 ## License
 
